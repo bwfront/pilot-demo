@@ -20,15 +20,20 @@ impl Store {
         Ok(Store { path, tasks })
     }
 
-    /// Adds a task and returns its id.
-    pub fn add(&mut self, title: &str) -> u32 {
+    /// Adds a task with the trimmed title and returns its id,
+    /// or `None` when the title is empty or blank.
+    pub fn add(&mut self, title: &str) -> Option<u32> {
+        let title = title.trim();
+        if title.is_empty() {
+            return None;
+        }
         let id = self.tasks.iter().map(|t| t.id).max().unwrap_or(0) + 1;
         self.tasks.push(Task {
             id,
             title: title.to_string(),
             done: false,
         });
-        id
+        Some(id)
     }
 
     /// Marks the task with `id` as done. Returns `false` when no such task exists.
@@ -77,5 +82,20 @@ mod tests {
         let mut store = store_with(&["a"]);
         assert!(!store.mark_done(9));
         assert!(!store.tasks[0].done);
+    }
+
+    #[test]
+    fn rejects_empty_and_blank_titles() {
+        let mut store = store_with(&[]);
+        assert_eq!(store.add(""), None);
+        assert_eq!(store.add("   \t "), None);
+        assert!(store.tasks.is_empty());
+    }
+
+    #[test]
+    fn trims_titles() {
+        let mut store = store_with(&[]);
+        assert_eq!(store.add("  Water the plants \t"), Some(1));
+        assert_eq!(store.tasks[0].title, "Water the plants");
     }
 }
