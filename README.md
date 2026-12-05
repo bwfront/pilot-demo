@@ -4,6 +4,7 @@ A tiny task list for the terminal.
 
 ```sh
 tally add Water the plants
+tally done 1
 tally list
 ```
 
