@@ -6,6 +6,8 @@ mod task;
 use std::{env, path::PathBuf, process::ExitCode};
 use store::Store;
 
+const USAGE: &str = "usage: tally [add <title> | done <id> | list]";
+
 fn store_path() -> PathBuf {
     env::var_os("TALLY_FILE")
         .map(PathBuf::from)
@@ -32,13 +34,28 @@ fn main() -> ExitCode {
             }
             println!("Added #{id}");
         }
+        Some("done") => {
+            let Some(id) = args.get(1).and_then(|s| s.parse::<u32>().ok()) else {
+                eprintln!("{USAGE}");
+                return ExitCode::FAILURE;
+            };
+            if !store.mark_done(id) {
+                eprintln!("tally: no task #{id}");
+                return ExitCode::FAILURE;
+            }
+            if let Err(err) = store.save() {
+                eprintln!("tally: cannot save: {err}");
+                return ExitCode::FAILURE;
+            }
+            println!("Done #{id}");
+        }
         Some("list") | None => {
             for task in &store.tasks {
                 println!("{task}");
             }
         }
         Some(other) => {
-            eprintln!("tally: unknown command `{other}`\nusage: tally [add <title> | list]");
+            eprintln!("tally: unknown command `{other}`\n{USAGE}");
             return ExitCode::FAILURE;
         }
     }

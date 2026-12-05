@@ -5,6 +5,7 @@ A tiny task list for the terminal.
 ```sh
 tally add Water the plants
 tally list
+tally done 1
 ```
 
 Tasks are stored in `~/.tally` (override with `TALLY_FILE`).
