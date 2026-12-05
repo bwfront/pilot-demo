@@ -25,7 +25,13 @@ fn main() -> ExitCode {
     match args.first().map(String::as_str) {
         Some("add") => {
             let title = args[1..].join(" ");
-            let id = store.add(&title);
+            let id = match store.add(&title) {
+                Ok(id) => id,
+                Err(err) => {
+                    eprintln!("tally: {err}");
+                    return ExitCode::FAILURE;
+                }
+            };
             if let Err(err) = store.save() {
                 eprintln!("tally: cannot save: {err}");
                 return ExitCode::FAILURE;
