@@ -6,6 +6,7 @@ mod task;
 use std::{env, path::PathBuf, process::ExitCode};
 use store::Store;
 
+const EMPTY_LIST: &str = "No tasks yet. Add one with: tally add <title>";
 const USAGE: &str = "usage: tally [add <title> | done <id> | list]";
 
 fn store_path() -> PathBuf {
@@ -53,8 +54,13 @@ fn main() -> ExitCode {
             println!("Done #{id}");
         }
         Some("list") | None => {
-            for task in &store.tasks {
-                println!("{task}");
+            if store.tasks.is_empty() {
+                println!("{EMPTY_LIST}");
+            } else {
+                for task in &store.tasks {
+                    println!("{task}");
+                }
+                println!("\n{}", task::summary(&store.tasks));
             }
         }
         Some(other) => {
