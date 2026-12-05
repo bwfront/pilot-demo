@@ -31,9 +31,51 @@ impl Store {
         id
     }
 
+    /// Marks the task with `id` as done. Returns `false` when no such task exists.
+    pub fn mark_done(&mut self, id: u32) -> bool {
+        match self.tasks.iter_mut().find(|t| t.id == id) {
+            Some(task) => {
+                task.done = true;
+                true
+            }
+            None => false,
+        }
+    }
+
     /// Writes the list back to disk.
     pub fn save(&self) -> io::Result<()> {
         let text: Vec<String> = self.tasks.iter().map(Task::to_line).collect();
         fs::write(&self.path, text.join("\n") + "\n")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn store_with(titles: &[&str]) -> Store {
+        let mut store = Store {
+            path: PathBuf::from("unused"),
+            tasks: Vec::new(),
+        };
+        for title in titles {
+            store.add(title);
+        }
+        store
+    }
+
+    #[test]
+    fn marks_a_task_done() {
+        let mut store = store_with(&["a", "b"]);
+        assert!(store.mark_done(2));
+        assert!(!store.tasks[0].done);
+        assert!(store.tasks[1].done);
+    }
+
+    #[test]
+    fn unknown_id_changes_nothing() {
+        let mut store = store_with(&["a"]);
+        assert!(!store.mark_done(9));
+        assert!(!store.tasks[0].done);
     }
 }
