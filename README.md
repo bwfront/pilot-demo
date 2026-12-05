@@ -4,7 +4,7 @@ A tiny task list for the terminal.
 
 ```sh
 tally add Water the plants
-tally list
+tally list          # add --json for machine-readable output
 ```
 
 Tasks are stored in `~/.tally` (override with `TALLY_FILE`).

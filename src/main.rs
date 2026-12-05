@@ -33,12 +33,23 @@ fn main() -> ExitCode {
             println!("Added #{id}");
         }
         Some("list") | None => {
-            for task in &store.tasks {
-                println!("{task}");
+            let flags = args.get(1..).unwrap_or_default();
+            if let Some(bad) = flags.iter().find(|a| *a != "--json") {
+                eprintln!("tally: unknown option `{bad}`\nusage: tally list [--json]");
+                return ExitCode::FAILURE;
+            }
+            if flags.is_empty() {
+                for task in &store.tasks {
+                    println!("{task}");
+                }
+            } else {
+                println!("{}", task::to_json(&store.tasks));
             }
         }
         Some(other) => {
-            eprintln!("tally: unknown command `{other}`\nusage: tally [add <title> | list]");
+            eprintln!(
+                "tally: unknown command `{other}`\nusage: tally [add <title> | list [--json]]"
+            );
             return ExitCode::FAILURE;
         }
     }
