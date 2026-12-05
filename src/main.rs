@@ -33,12 +33,18 @@ fn main() -> ExitCode {
             println!("Added #{id}");
         }
         Some("list") | None => {
-            for task in &store.tasks {
-                println!("{task}");
+            if args.get(1).map(String::as_str) == Some("--json") {
+                println!("{}", task::tasks_to_json(&store.tasks));
+            } else {
+                for task in &store.tasks {
+                    println!("{task}");
+                }
             }
         }
         Some(other) => {
-            eprintln!("tally: unknown command `{other}`\nusage: tally [add <title> | list]");
+            eprintln!(
+                "tally: unknown command `{other}`\nusage: tally [add <title> | list [--json]]"
+            );
             return ExitCode::FAILURE;
         }
     }
