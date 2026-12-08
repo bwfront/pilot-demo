@@ -57,6 +57,10 @@ fn main() -> ExitCode {
                 for task in &store.tasks {
                     println!("{task}");
                 }
+                if !store.tasks.is_empty() {
+                    println!();
+                }
+                println!("{}", task::summary(&store.tasks));
             }
             Some("--json") => println!("{}", task::to_json(&store.tasks)),
             Some(_) => {

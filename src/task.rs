@@ -42,6 +42,16 @@ pub fn to_json(tasks: &[Task]) -> String {
     format!("[{}]", items.join(","))
 }
 
+/// Returns the line printed after the tasks by `tally list`:
+/// `<open> open · <done> done`, or a hint when the list is empty.
+pub fn summary(tasks: &[Task]) -> String {
+    if tasks.is_empty() {
+        return "No tasks yet. Add one with: tally add <title>".to_string();
+    }
+    let done = tasks.iter().filter(|t| t.done).count();
+    format!("{} open · {done} done", tasks.len() - done)
+}
+
 /// Quotes `s` as a JSON string, escaping quotes, backslashes and control characters.
 fn json_string(s: &str) -> String {
     let mut out = String::with_capacity(s.len() + 2);
@@ -125,6 +135,25 @@ mod tests {
     #[test]
     fn keeps_non_ascii_as_is() {
         assert_eq!(json_string("Grüße ✓"), "\"Grüße ✓\"");
+    }
+
+    #[test]
+    fn summarizes_open_and_done_tasks() {
+        let tasks = [task(1, "a", false), task(2, "b", true), task(3, "c", false)];
+        assert_eq!(summary(&tasks), "2 open · 1 done");
+    }
+
+    #[test]
+    fn summarizes_all_done_tasks() {
+        assert_eq!(summary(&[task(1, "a", true)]), "0 open · 1 done");
+    }
+
+    #[test]
+    fn summarizes_an_empty_list_with_a_hint() {
+        assert_eq!(
+            summary(&[]),
+            "No tasks yet. Add one with: tally add <title>"
+        );
     }
 
     #[test]
