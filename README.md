@@ -6,6 +6,7 @@ A tiny task list for the terminal.
 tally add Water the plants
 tally done 1
 tally list
+tally list --json   # JSON array of {"id", "title", "done"}
 ```
 
 Tasks are stored in `~/.tally` (override with `TALLY_FILE`).
