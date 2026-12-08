@@ -47,6 +47,14 @@ impl Store {
         }
     }
 
+    /// Removes every finished task and returns how many were removed.
+    /// Open tasks keep their ids.
+    pub fn clear_done(&mut self) -> usize {
+        let before = self.tasks.len();
+        self.tasks.retain(|t| !t.done);
+        before - self.tasks.len()
+    }
+
     /// Writes the list back to disk.
     pub fn save(&self) -> io::Result<()> {
         let text: Vec<String> = self.tasks.iter().map(Task::to_line).collect();
@@ -82,6 +90,25 @@ mod tests {
         let mut store = store_with(&["a"]);
         assert!(!store.mark_done(9));
         assert!(!store.tasks[0].done);
+    }
+
+    #[test]
+    fn clears_done_tasks_and_keeps_open_ids() {
+        let mut store = store_with(&["a", "b", "c", "d"]);
+        store.mark_done(1);
+        store.mark_done(3);
+        assert_eq!(store.clear_done(), 2);
+        let ids: Vec<u32> = store.tasks.iter().map(|t| t.id).collect();
+        assert_eq!(ids, [2, 4]);
+        assert!(store.tasks.iter().all(|t| !t.done));
+    }
+
+    #[test]
+    fn clearing_without_done_tasks_changes_nothing() {
+        let mut store = store_with(&["a", "b"]);
+        assert_eq!(store.clear_done(), 0);
+        assert_eq!(store.tasks.len(), 2);
+        assert_eq!(store_with(&[]).clear_done(), 0);
     }
 
     #[test]

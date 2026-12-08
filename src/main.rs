@@ -6,7 +6,7 @@ mod task;
 use std::{env, path::PathBuf, process::ExitCode};
 use store::Store;
 
-const USAGE: &str = "usage: tally [add <title> | done <id> | list [--json]]";
+const USAGE: &str = "usage: tally [add <title> | done <id> | clear | list [--json]]";
 
 fn store_path() -> PathBuf {
     env::var_os("TALLY_FILE")
@@ -51,6 +51,22 @@ fn main() -> ExitCode {
                 return ExitCode::FAILURE;
             }
             println!("Done #{id}");
+        }
+        Some("clear") => {
+            if args.len() > 1 {
+                eprintln!("{USAGE}");
+                return ExitCode::FAILURE;
+            }
+            let cleared = store.clear_done();
+            if cleared == 0 {
+                println!("Nothing to clear");
+                return ExitCode::SUCCESS;
+            }
+            if let Err(err) = store.save() {
+                eprintln!("tally: cannot save: {err}");
+                return ExitCode::FAILURE;
+            }
+            println!("Cleared {cleared} done tasks");
         }
         Some("list") | None => match args.get(1).map(String::as_str) {
             None => {

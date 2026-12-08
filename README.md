@@ -5,6 +5,7 @@ A tiny task list for the terminal.
 ```sh
 tally add Water the plants
 tally done 1
+tally clear         # remove all done tasks
 tally list
 tally list --json   # JSON array of {"id", "title", "done"}
 ```
